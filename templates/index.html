@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mutual Fund Advisor - Smart Investment Decisions</title>
+    <meta name="description" content="Risk Predictor using Machine Learning models to help investors make informed decisions about mutual funds.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-gradient"></div>
+    
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <h1>Mutual Fund Advisor</h1>
+            </div>
+            <p class="tagline">Risk Predictor using Machine Learning models to help investors make informed decisions about mutual funds.</p>
+        </header>
+
+        <main class="main-content">
+            <div class="card input-card">
+                <div class="card-header">
+                    <h2>Fund Analysis</h2>
+                    <p>Enter mutual fund details to get instant recommendations</p>
+                </div>
+
+                <form id="fundForm" class="fund-form">
+                    <div class="form-grid">
+                        <!-- Fund Type -->
+                        <div class="form-group full-width">
+                            <label for="fund_type">Fund Type</label>
+                            <select id="fund_type" name="fund_type" required>
+                                <option value="Equity">Equity Fund</option>
+                                <option value="Debt">Debt Fund</option>
+                                <option value="Hybrid">Hybrid Fund</option>
+                            </select>
+                        </div>
+
+                        <!-- Returns Section -->
+                        <div class="section-header full-width">
+                            <h3>Returns (%)</h3>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="return_1m">1 Month Return</label>
+                            <input type="number" id="return_1m" name="return_1m" step="0.01" placeholder="e.g., 2.5" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="return_3m">3 Month Return</label>
+                            <input type="number" id="return_3m" name="return_3m" step="0.01" placeholder="e.g., 5.2" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="return_6m">6 Month Return</label>
+                            <input type="number" id="return_6m" name="return_6m" step="0.01" placeholder="e.g., 8.7" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="return_1y">1 Year Return</label>
+                            <input type="number" id="return_1y" name="return_1y" step="0.01" placeholder="e.g., 15.3" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="return_3y">3 Year Return</label>
+                            <input type="number" id="return_3y" name="return_3y" step="0.01" placeholder="e.g., 12.5" required>
+                        </div>
+
+                        <!-- Risk Metrics Section -->
+                        <div class="section-header full-width">
+                            <h3>Risk Metrics</h3>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="volatility">Volatility (%)</label>
+                            <input type="number" id="volatility" name="volatility" step="0.01" placeholder="e.g., 15.5" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sharpe_ratio">Sharpe Ratio</label>
+                            <input type="number" id="sharpe_ratio" name="sharpe_ratio" step="0.01" placeholder="e.g., 1.2" required>
+                        </div>
+
+                        <!-- Fund Details Section -->
+                        <div class="section-header full-width">
+                            <h3>Fund Details</h3>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="expense_ratio">Expense Ratio (%)</label>
+                            <input type="number" id="expense_ratio" name="expense_ratio" step="0.01" placeholder="e.g., 1.5" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="aum">AUM (Crores)</label>
+                            <input type="number" id="aum" name="aum" step="0.01" placeholder="e.g., 5000" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <span class="btn-text">Analyze Fund</span>
+                        <span class="btn-loader" style="display: none;">
+                            <span class="spinner"></span>
+                            Analyzing...
+                        </span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Results Card -->
+            <div class="card results-card" id="resultsCard" style="display: none;">
+                <div class="card-header">
+                    <h2>Analysis Results</h2>
+                </div>
+
+                <div class="results-grid">
+                    <!-- Risk Level -->
+                    <div class="result-item">
+                        <div class="result-label">Risk Level</div>
+                        <div class="result-value">
+                            <span class="badge" id="riskBadge">-</span>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="riskConfidence"></div>
+                        </div>
+                        <div class="confidence-text" id="riskConfidenceText">-</div>
+                    </div>
+
+                    <!-- Recommendation -->
+                    <div class="result-item">
+                        <div class="result-label">Recommendation</div>
+                        <div class="result-value">
+                            <span class="badge" id="recommendationBadge">-</span>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="signalConfidence"></div>
+                        </div>
+                        <div class="confidence-text" id="signalConfidenceText">-</div>
+                    </div>
+
+                    <!-- Overall Confidence -->
+                    <div class="result-item full-width">
+                        <div class="result-label">Overall Confidence</div>
+                        <div class="confidence-meter">
+                            <div class="confidence-meter-fill" id="overallConfidence"></div>
+                            <span class="confidence-meter-text" id="overallConfidenceText">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Explanation -->
+                    <div class="result-item full-width">
+                        <div class="result-label">Analysis</div>
+                        <div class="explanation" id="explanation">-</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+       
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
